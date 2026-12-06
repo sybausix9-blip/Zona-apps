@@ -1,20 +1,24 @@
 
 {
+  "logo": "zona-apps.png",
   "apps": [
     {
       "name": "Corra Cacorra",
       "description": "",
-      "apk": "corra-cacorra-v1.apk"
+      "apk": "corra-cacorra-v1.apk",
+      "image": "corra-cacorra.png"
     },
     {
       "name": "GTA Antioquia",
       "description": "",
-      "apk": "gta-antioquia-v3.apk"
+      "apk": "gta-antioquia-v3.apk",
+      "image": "gta-antioquia.png"
     },
     {
       "name": "Rateros HP",
       "description": "",
-      "apk": "rateros-hp-v4.apk"
+      "apk": "rateros-hp-v4.apk",
+      "image": "rateros-hp.png"
     }
   ]
 }
