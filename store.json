@@ -24,6 +24,12 @@
       "description": "",
       "apk": "calle-y-tabla-v1.apk",
       "image": "calle-y-tabla.png"
+    },
+    {
+      "name": "REBOTE: ARENA CAÓTICA",
+      "description": "",
+      "apk": "REBOTE-ARENA-CAOTICA-v1.apk",
+      "image": "rebote-arena-caotica.png"
     }
   ]
 }
