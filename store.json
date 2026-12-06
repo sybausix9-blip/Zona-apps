@@ -1,0 +1,20 @@
+
+{
+  "apps": [
+    {
+      "name": "Corra Cacorra",
+      "description": "",
+      "apk": "corra-cacorra-v1.apk"
+    },
+    {
+      "name": "GTA Antioquia",
+      "description": "",
+      "apk": "gta-antioquia-v3.apk"
+    },
+    {
+      "name": "Rateros HP",
+      "description": "",
+      "apk": "rateros-hp-v4.apk"
+    }
+  ]
+}
