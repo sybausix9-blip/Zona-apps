@@ -1,3 +1,4 @@
+
 {
   "logo": "zona-apps.png",
   "apps": [
@@ -35,6 +36,13 @@
       "apk": "REBOTE-ARENA-CAOTICA-v1.apk",
       "image": "rebote-arena-caotica.png",
       "category": "Games"
+    },
+    {
+      "name": "Ruleta",
+      "description": "",
+      "apk": "Ruleta-v1.apk",
+      "image": "Ruleta.png",
+      "category": "Apps"
     }
   ]
 }
