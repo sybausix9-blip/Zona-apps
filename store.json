@@ -6,6 +6,7 @@
       "description": "Juego de carreras infinitas inspirado en Subway Surfers.",
       "apk": "corra-cacorra-v1.apk",
       "image": "corra-cacorra.png",
+      "screenshot": "corra-cacorra-screenshot.jpg",
       "category": "Games"
     },
     {
@@ -13,6 +14,7 @@
       "description": "Juego de mundo abierto 2D ambientado en Colombia.",
       "apk": "gta-antioquia-v3.apk",
       "image": "gta-antioquia.png",
+      "screenshot": "gta-antioquia-screenshot.png",
       "category": "Games"
     },
     {
@@ -20,6 +22,7 @@
       "description": "Juego de defensa de torres con temática colombiana.",
       "apk": "rateros-hp-v4.apk",
       "image": "rateros-hp.png",
+      "screenshot": "rateros-hp-screenshot.png",
       "category": "Games"
     },
     {
@@ -27,6 +30,7 @@
       "description": "Patinaje, trucos y desafíos callejeros.",
       "apk": "calle-y-tabla-v1.apk",
       "image": "calle-y-tabla.png",
+      "screenshot": "calle-y-tabla-screenshot.png",
       "category": "Games"
     },
     {
@@ -34,6 +38,7 @@
       "description": "Acción arcade con una pelota que rebota.",
       "apk": "REBOTE-ARENA-CAOTICA-v1.apk",
       "image": "rebote-arena-caotica.png",
+      "screenshot": "rebote-arena-caotica-screenshot.png",
       "category": "Games"
     },
     {
@@ -41,6 +46,7 @@
       "description": "Crea ruletas personalizadas y deja que el azar decida.",
       "apk": "Ruleta-v1.apk",
       "image": "Ruleta.png",
+      "screenshot": "ruleta-screenshot.png",
       "category": "Apps"
     },
     {
@@ -48,6 +54,7 @@
       "description": "Guarda tus recuerdos en una línea de tiempo personal.",
       "apk": "archivo-de-vida-v1.apk",
       "image": "archivo-de-vida.png",
+      "screenshot": "archivo-de-vida-screenshot.png",
       "category": "Apps"
     },
     {
@@ -55,6 +62,7 @@
       "description": "Crea, personaliza y escanea códigos QR.",
       "apk": "zona-qr-v1.1.apk",
       "image": "zona-qr.png",
+      "screenshot": "zona-qr-screenshot.png",
       "category": "Apps"
     }
   ]
