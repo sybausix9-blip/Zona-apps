@@ -1,1 +1,6 @@
 
+{
+  "version": "1.1",
+  "apkUrl": "https://github.com/sybausix9-blip/Zona-apps/releases/download/version/ZONA.APPS_1.1.apk",
+  "releaseNotes": "First version with the in-app update system."
+}
