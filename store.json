@@ -5,31 +5,36 @@
       "name": "Corra Cacorra",
       "description": "",
       "apk": "corra-cacorra-v1.apk",
-      "image": "corra-cacorra.png"
+      "image": "corra-cacorra.png",
+      "category": "Games"
     },
     {
       "name": "GTA Antioquia",
       "description": "",
       "apk": "gta-antioquia-v3.apk",
-      "image": "gta-antioquia.png"
+      "image": "gta-antioquia.png",
+      "category": "Games"
     },
     {
       "name": "Rateros HP",
       "description": "",
       "apk": "rateros-hp-v4.apk",
-      "image": "rateros-hp.png"
+      "image": "rateros-hp.png",
+      "category": "Games"
     },
     {
       "name": "CALLE Y TABLA",
       "description": "",
       "apk": "calle-y-tabla-v1.apk",
-      "image": "calle-y-tabla.png"
+      "image": "calle-y-tabla.png",
+      "category": "Games"
     },
     {
       "name": "REBOTE: ARENA CAÓTICA",
       "description": "",
       "apk": "REBOTE-ARENA-CAOTICA-v1.apk",
-      "image": "rebote-arena-caotica.png"
+      "image": "rebote-arena-caotica.png",
+      "category": "Games"
     }
   ]
 }
