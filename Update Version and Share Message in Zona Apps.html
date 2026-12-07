@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zona Apps — Android APK Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+        }
+
+        /* Self-contained startup & offline screen styles (work without external CSS/fonts) */
+        .zona-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top, #0f1f1c 0%, #090d16 65%, #05070d 100%);
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        .zona-gate-overlay.zona-gate-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .zona-gate-card {
+            width: 100%;
+            max-width: 390px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .zona-gate-icon-wrap {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px auto;
+            border-radius: 20px;
+            background: #020617;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.18);
+        }
+
+        .zona-gate-icon-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .zona-gate-title {
+            margin: 0 0 8px 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .zona-gate-desc {
+            margin: 0 0 22px 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #cbd5e1;
+        }
+
+        .zona-loader-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.95);
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .zona-loader-bar {
+            width: 45%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            animation: zonaLoaderSlide 1.1s ease-in-out infinite;
+        }
+
+        @keyframes zonaLoaderSlide {
+            0% {
+                transform: translateX(-85%);
+            }
+            50% {
+                transform: translateX(135%);
+            }
+            100% {
+                transform: translateX(-85%);
+            }
+        }
+
+        .zona-loader-status {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+
+        .zona-retry-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 14px;
+            background: #10b981;
+            color: #022c22;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .zona-retry-btn:hover:not(:disabled) {
+            background: #34d399;
+        }
+
+        .zona-retry-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .zona-retry-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .zona-gate-meta {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #94a3b8;
+            min-height: 16px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <!-- Startup Loading Screen -->
+    <div id="zonaLoadingScreen" class="zona-gate-overlay" role="status" aria-live="polite">
+        <div class="zona-gate-card">
+            <div class="zona-gate-icon-wrap">
+                <img src="https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/72.sin.titulo_20261205195623.png" alt="ZONA APPS logo" />
+            </div>
+            <h2 class="zona-gate-title" data-i18n="appNameUpper">ZONA APPS</h2>
+            <p class="zona-gate-desc" data-i18n="loadingDesc">Preparing your APK hub and checking network access...</p>
+            <div class="zona-loader-track">
+                <div class="zona-loader-bar"></div>
+            </div>
+            <p id="zonaLoadingStatus" class="zona-loader-status" data-i18n="loadingStatusStart">Starting up...</p>
+        </div>
+    </div>
+
+    <!-- Offline Gate Screen -->
+    <div id="zonaOfflineScreen" class="zona-gate-overlay zona-gate-hidden" role="alertdialog" aria-labelledby="zonaOfflineHeading" aria-modal="true">
+        <div class="zona-gate-card">
+            <div class="zona-gate-icon-wrap">
+                <img src="https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/72.sin.titulo_20261205195623.png" alt="ZONA APPS logo" />
+            </div>
+            <h2 id="zonaOfflineHeading" class="zona-gate-title" data-i18n="offlineTitle">No internet connection</h2>
+            <p class="zona-gate-desc" data-i18n="offlineDesc">An internet connection is required to use ZONA APPS. Connect to Wi-Fi or mobile data and try again.</p>
+            <button id="zonaRetryBtn" type="button" class="zona-retry-btn" data-i18n="retryBtn">Retry</button>
+            <p id="zonaOfflineStatus" class="zona-gate-meta"></p>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 shrink-0 overflow-hidden">
+                    <img id="zonaMainIcon" src="https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/72.sin.titulo_20261205195623.png" alt="ZONA APPS main icon" class="w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate" data-i18n="appName">Zona Apps</h1>
+                    <p class="text-xs text-slate-400 truncate hidden sm:block" data-i18n="appTagline">Direct Android APK Downloads &amp; Package Info</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span
+                    id="zonaConnectionBadge"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-[11px] font-bold text-slate-300"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <span id="zonaConnectionDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="zonaConnectionText" data-i18n="connChecking">Checking</span>
+                </span>
+                <button
+                    id="openSettingsBtn"
+                    type="button"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-100 transition cursor-pointer"
+                >
+                    <span data-i18n="settingsBtn">Settings</span>
+                </button>
+                <button
+                    id="openDownloadsBtn"
+                    type="button"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-100 transition cursor-pointer"
+                >
+                    <span data-i18n="downloadsBtn">Downloads</span>
+                    <span id="downloadBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Status / Toast Banner -->
+    <div id="statusBanner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-emerald-200">
+            <span id="statusBannerText"></span>
+            <button id="closeBannerBtn" type="button" class="text-emerald-300 hover:text-white font-bold px-2 py-1 rounded-lg cursor-pointer" aria-label="Close notification">✕</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <!-- Hero & Search -->
+        <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/50 border border-slate-800 p-5 sm:p-7 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-baseline gap-1.5 mb-1.5">
+                        <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-400" data-i18n="repoBadge">Zona Apps Repository</span>
+                        <span id="zonaInstalledVersionLabel" class="text-xs font-semibold text-emerald-400/70"></span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight" data-i18n="heroTitle">Download Android APKs Directly</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed" data-i18n="heroSubtitle">
+                        Browse available builds, check version &amp; package details, and download APK files straight to your device.
+                    </p>
+                </div>
+
+                <div class="w-full lg:w-80">
+                    <label for="searchInput" class="sr-only" data-i18n="searchLabel">Search APKs</label>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        data-i18n-placeholder="searchPlaceholder"
+                        placeholder="Search by app name, package, or tag..."
+                        class="w-full rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:outline-none px-4 py-3 text-sm text-white placeholder-slate-500"
+                    />
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilters" class="flex flex-wrap gap-2 mt-5"></div>
+        </section>
+
+        <!-- Settings Section (Collapsible panel inside store) -->
+        <section id="settingsSection" class="hidden rounded-3xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6 mb-6">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white" data-i18n="settingsTitle">Settings</h3>
+                    <p class="text-xs text-slate-400 mt-0.5" data-i18n="settingsSubtitle">Manage your language preference for ZONA APPS.</p>
+                </div>
+                <button id="closeSettingsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer" data-i18n="closeBtn">Close</button>
+            </div>
+
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl bg-slate-950/75 border border-slate-800 p-4">
+                <div>
+                    <div class="text-sm font-bold text-white" data-i18n="languageLabel">Language</div>
+                    <div class="text-xs text-slate-400 mt-0.5" data-i18n="languageDesc">Choose the language used across the entire app.</div>
+                </div>
+                <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700/80 shrink-0" role="group" aria-label="Language selector">
+                    <button
+                        id="langOptionEs"
+                        type="button"
+                        data-lang-choice="es"
+                        class="px-4 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer"
+                    >
+                        Español
+                    </button>
+                    <button
+                        id="langOptionEn"
+                        type="button"
+                        data-lang-choice="en"
+                        class="px-4 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer"
+                    >
+                        English
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- APK Grid -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="resultsHeading" class="text-sm font-bold uppercase tracking-wider text-slate-400">All APKs</h3>
+                <span id="resultsCount" class="text-xs text-slate-400">0 packages</span>
+            </div>
+
+            <div id="apkGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <div id="emptyState" class="hidden rounded-3xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center mt-4">
+                <p class="text-base font-bold text-slate-200" data-i18n="emptyTitle">No matching APKs found</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1" data-i18n="emptyDesc">Try clearing your search filter or choosing another category.</p>
+                <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer" data-i18n="resetFiltersBtn">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-5 px-4 sm:px-6 text-center text-xs text-slate-500" data-i18n="footerText">
+        Zona Apps • Direct APK links open or download your selected `.apk` package.
+    </footer>
+
+    <!-- APK Details Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-800 flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div id="modalIcon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-extrabold text-slate-950 shrink-0 overflow-hidden"></div>
+                    <div class="min-w-0">
+                        <h4 id="modalTitle" class="text-lg font-extrabold text-white truncate"></h4>
+                        <p id="modalPkg" class="text-xs text-slate-400 truncate"></p>
+                    </div>
+                </div>
+                <button id="closeDetailBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <p id="modalDesc" class="text-slate-300 leading-relaxed"></p>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+                        <div class="text-slate-500" data-i18n="metaVersion">Version</div>
+                        <div id="modalVersion" class="font-bold text-slate-100 mt-0.5"></div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+                        <div class="text-slate-500" data-i18n="metaSize">Package Size</div>
+                        <div id="modalSize" class="font-bold text-slate-100 mt-0.5"></div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+                        <div class="text-slate-500" data-i18n="metaSdk">Minimum Android</div>
+                        <div id="modalSdk" class="font-bold text-slate-100 mt-0.5"></div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+                        <div class="text-slate-500" data-i18n="metaArch">Architecture</div>
+                        <div id="modalArch" class="font-bold text-slate-100 mt-0.5"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="permsLabel">Permissions</div>
+                    <div id="modalPerms" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="checksumLabel">Release / Checksum Note</div>
+                    <div class="flex items-center gap-2">
+                        <code id="modalSha" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-[11px] text-emerald-300 overflow-x-auto"></code>
+                        <button id="copyShaBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white shrink-0 cursor-pointer" data-i18n="copyBtn">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2.5">
+                <button id="modalSecondaryClose" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer" data-i18n="closeBtn">Close</button>
+                <button id="modalDownloadBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-extrabold text-slate-950 cursor-pointer" data-i18n="downloadApkBtn">Download APK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Downloads Drawer Modal -->
+    <div id="downloadsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-end sm:items-center justify-center">
+        <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h4 class="text-base font-extrabold text-white" data-i18n="downloadsQueueTitle">Download Queue</h4>
+                    <p class="text-xs text-slate-400" data-i18n="downloadsQueueSubtitle">Active &amp; completed Zona Apps APK downloads</p>
+                </div>
+                <button id="closeDownloadsBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+            </div>
+
+            <div id="downloadsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
+                <button id="clearCompletedBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer" data-i18n="clearFinishedBtn">Clear Finished</button>
+                <button id="doneDownloadsBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 cursor-pointer" data-i18n="doneBtn">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-App Update Notification Modal (Post-Startup, Non-Blocking) -->
+    <div id="zonaUpdateModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="zonaUpdateTitle">
+        <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-extrabold text-sm shrink-0">
+                        ↑
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400" data-i18n="updateBadge">Update Available</span>
+                        <h4 id="zonaUpdateTitle" class="text-base sm:text-lg font-extrabold text-white truncate" data-i18n="updateModalTitle">New Version of Zona Apps</h4>
+                    </div>
+                </div>
+                <button id="zonaUpdateCloseX" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0 cursor-pointer" aria-label="Close">✕</button>
+            </div>
+
+            <div class="p-5 space-y-3.5 text-xs sm:text-sm">
+                <p id="zonaUpdateSummary" class="text-slate-300 leading-relaxed"></p>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="rounded-2xl bg-slate-950/75 border border-slate-800 p-3">
+                        <div class="text-slate-500" data-i18n="updateCurrentLabel">Installed Version</div>
+                        <div id="zonaUpdateCurrentVal" class="font-bold text-slate-200 mt-0.5"></div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950/75 border border-emerald-500/30 p-3">
+                        <div class="text-emerald-400/80" data-i18n="updateAvailableLabel">Available Version</div>
+                        <div id="zonaUpdateAvailableVal" class="font-extrabold text-emerald-300 mt-0.5"></div>
+                    </div>
+                </div>
+
+                <div id="zonaUpdateNotesWrap" class="hidden rounded-2xl bg-slate-950/75 border border-slate-800 p-3 text-xs">
+                    <div class="text-slate-400 font-semibold mb-1" data-i18n="updateNotesLabel">What's New</div>
+                    <p id="zonaUpdateNotesText" class="text-slate-300 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2.5">
+                <button id="zonaUpdateLaterBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer" data-i18n="updateLaterBtn">Later</button>
+                <a
+                    id="zonaUpdateNowBtn"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-extrabold text-slate-950 transition cursor-pointer"
+                    data-i18n="updateNowBtn"
+                >
+                    Update Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Zona Apps — Android APK Hub
+         * Handles filtering, package inspection, download history,
+         * direct real .apk download links, and centralized ES/EN localization.
+         */
+        const ZONA_LANGUAGE_STORAGE_KEY = 'zona_apps_language_v1';
+        // Installed Zona Apps build version (keep in sync with future APK releases).
+        const ZONA_APP_INSTALLED_VERSION = '1.6';
+        const ZONA_APP_VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/sybausix9-blip/Zona-apps/main/zona-app-version.json';
+
+        // Centralized translation dictionaries (Spanish default, English alternative).
+        const ZONA_TRANSLATIONS = {
+            es: {
+                pageTitle: 'Zona Apps — Centro de APKs para Android',
+                appName: 'Zona Apps',
+                appNameUpper: 'ZONA APPS',
+                appTagline: 'Descargas directas de APK para Android e información del paquete',
+                settingsBtn: 'Ajustes',
+                downloadsBtn: 'Descargas',
+                loadingDesc: 'Preparando tu centro de APKs y verificando la conexión...',
+                loadingStatusStart: 'Iniciando...',
+                loadingStatusCatalog: 'Cargando catálogo...',
+                loadingStatusOpening: 'Abriendo ZONA APPS...',
+                offlineTitle: 'Sin conexión a internet',
+                offlineDesc: 'Se necesita conexión a internet para usar ZONA APPS. Conéctate a Wi-Fi o datos móviles e inténtalo de nuevo.',
+                retryBtn: 'Reintentar',
+                offlineChecking: 'Verificando conexión con el catálogo...',
+                offlineStillUnreachable: 'Todavía no se puede conectar con GitHub.',
+                offlineReported: 'No se puede conectar con GitHub. Revisa tu conexión a internet.',
+                connChecking: 'Verificando...',
+                connOnline: 'En línea',
+                connOffline: 'Sin conexión',
+                repoBadge: 'Repositorio de Zona Apps',
+                heroTitle: 'Descarga APKs para Android al instante',
+                heroSubtitle: 'Explora las versiones disponibles, revisa la versión y los datos del paquete, y descarga archivos APK directamente en tu teléfono.',
+                searchLabel: 'Buscar APKs',
+                searchPlaceholder: 'Buscar por nombre, paquete o etiqueta...',
+                categoryAll: 'Todos',
+                categoryGames: 'Juegos',
+                categoryApps: 'Aplicaciones',
+                allApksHeading: 'Todos los APKs',
+                categoryApksHeading: '{category} APKs',
+                releaseCheckFailedSuffix: '• Error al comprobar versiones',
+                packageSingular: 'paquete',
+                packagePlural: 'paquetes',
+                emptyTitle: 'No se encontraron APKs',
+                emptyDesc: 'Intenta borrar tu búsqueda o seleccionar otra categoría.',
+                resetFiltersBtn: 'Restablecer filtros',
+                footerText: 'Zona Apps • Los enlaces directos abren o descargan el archivo `.apk` seleccionado.',
+                settingsTitle: 'Ajustes',
+                settingsSubtitle: 'Administra el idioma de ZONA APPS.',
+                languageLabel: 'Idioma',
+                languageDesc: 'Elige el idioma que se mostrará en toda la aplicación.',
+                closeBtn: 'Cerrar',
+                downloadApkBtn: 'Descargar APK',
+                downloadAgainBtn: 'Descargar de nuevo',
+                detailsBtn: 'Detalles',
+                shareBtn: 'Compartir',
+                shareText: '¡Mira esta app de Zona Apps!\n\n{name}\n\n{description}\n\nDescarga Zona Apps aquí:\n{zonaApkUrl}\n\nEncuentra esta y muchas más aplicaciones dentro de Zona Apps.',
+                shareFallbackDesc: 'Descubre esta aplicación dentro de Zona Apps.',
+                shareUrlUnavailableToast: 'No se pudo obtener el enlace de descarga de Zona Apps en este momento.',
+                sharedToast: 'Enlace compartido para {name}.',
+                copiedShareLinkToast: 'Enlace de descarga de Zona Apps para {name} copiado al portapapeles.',
+                defaultAppDesc: 'Disponible en la colección de Zona Apps.',
+                seedDescCorraCacorra: 'Juego de carreras arcade rápido para móvil de la colección de Zona Apps.',
+                seedDescGtaAntioquia: 'Acción urbana de mundo abierto ambientada en Antioquia de Zona Apps.',
+                seedDescRaterosHp: 'Persecución urbana llena de acción (v4) de la colección de Zona Apps.',
+                metaVersion: 'Versión',
+                metaSize: 'Tamaño del paquete',
+                metaSdk: 'Android mínimo',
+                metaArch: 'Arquitectura',
+                permsLabel: 'Permisos',
+                checksumLabel: 'Nota de versión / verificación',
+                copyBtn: 'Copiar',
+                copiedToast: 'Nota de versión o verificación copiada al portapapeles.',
+                copyFailedToast: 'No se pudo copiar automáticamente.',
+                downloadsQueueTitle: 'Cola de descargas',
+                downloadsQueueSubtitle: 'Descargas activas y completadas de Zona Apps',
+                clearFinishedBtn: 'Limpiar completadas',
+                doneBtn: 'Listo',
+                noDownloadsYet: 'Aún no hay descargas. Toca <strong class="text-slate-200">Descargar APK</strong> en cualquier app para abrir su enlace de GitHub.',
+                openedLinkStatus: 'Enlace directo de APK abierto en GitHub',
+                openedLinkToast: 'Se abrió el enlace de descarga de GitHub para {name} (v{version}).',
+                linkUnavailableToast: 'El enlace de descarga para {name} ({asset}) aún no está disponible. Actualizando información de la versión...',
+                savedInfoPrefix: 'Mostrando información guardada',
+                sourceStoreJson: 'store.json',
+                errHttp: '{label} (HTTP {status})',
+                errInvalidJson: '{label} (JSON no válido)',
+                errNetwork: '{label} (error de red)',
+                errSummaryHttp: 'Problema de respuesta del servidor: {items}.',
+                errSummaryJson: 'Problema en el formato de datos: {items}.',
+                errSummaryNetwork: 'No se pudo cargar desde GitHub: {items}.',
+                updateBadge: 'Actualización disponible',
+                updateModalTitle: 'Nueva versión de Zona Apps',
+                updateSummary: 'Hay una nueva versión de Zona Apps disponible para descargar e instalar.',
+                updateCurrentLabel: 'Versión instalada',
+                updateAvailableLabel: 'Versión disponible',
+                updateNotesLabel: 'Novedades',
+                updateLaterBtn: 'Más tarde',
+                updateNowBtn: 'Actualizar ahora'
+            },
+            en: {
+                pageTitle: 'Zona Apps — Android APK Hub',
+                appName: 'Zona Apps',
+                appNameUpper: 'ZONA APPS',
+                appTagline: 'Direct Android APK Downloads & Package Info',
+                settingsBtn: 'Settings',
+                downloadsBtn: 'Downloads',
+                loadingDesc: 'Preparing your APK hub and checking network access...',
+                loadingStatusStart: 'Starting up...',
+                loadingStatusCatalog: 'Loading catalog...',
+                loadingStatusOpening: 'Opening ZONA APPS...',
+                offlineTitle: 'No internet connection',
+                offlineDesc: 'An internet connection is required to use ZONA APPS. Connect to Wi-Fi or mobile data and try again.',
+                retryBtn: 'Retry',
+                offlineChecking: 'Checking catalog connection...',
+                offlineStillUnreachable: 'Still unable to reach GitHub.',
+                offlineReported: 'Unable to reach GitHub. Check your internet connection.',
+                connChecking: 'Checking...',
+                connOnline: 'Online',
+                connOffline: 'Offline',
+                repoBadge: 'Zona Apps Repository',
+                heroTitle: 'Download Android APKs Directly',
+                heroSubtitle: 'Browse available builds, check version & package details, and download APK files straight to your device.',
+                searchLabel: 'Search APKs',
+                searchPlaceholder: 'Search by app name, package, or tag...',
+                categoryAll: 'All',
+                categoryGames: 'Games',
+                categoryApps: 'Apps',
+                allApksHeading: 'All APKs',
+                categoryApksHeading: '{category} APKs',
+                releaseCheckFailedSuffix: '• Release check failed',
+                packageSingular: 'package',
+                packagePlural: 'packages',
+                emptyTitle: 'No matching APKs found',
+                emptyDesc: 'Try clearing your search filter or choosing another category.',
+                resetFiltersBtn: 'Reset Filters',
+                footerText: 'Zona Apps • Direct APK links open or download your selected `.apk` package.',
+                settingsTitle: 'Settings',
+                settingsSubtitle: 'Manage your language preference for ZONA APPS.',
+                languageLabel: 'Language',
+                languageDesc: 'Choose the language used across the entire app.',
+                closeBtn: 'Close',
+                detailsBtn: 'Share',
+                shareBtn: 'Share',
+                shareText: '¡Mira esta app de Zona Apps!\n\n{name}\n\n{description}\n\nDescarga Zona Apps aquí:\n{zonaApkUrl}\n\nEncuentra esta y muchas más aplicaciones dentro de Zona Apps.',
+                shareFallbackDesc: 'Discover this app inside Zona Apps.',
+                shareUrlUnavailableToast: 'Unable to retrieve the Zona Apps download link right now.',
+                sharedToast: 'Shared link for {name}.',
+                copiedShareLinkToast: 'Zona Apps download link for {name} copied to clipboard.',
+                defaultAppDesc: 'Available in the Zona Apps collection.',
+                seedDescCorraCacorra: 'Fast-paced mobile arcade runner from the Zona Apps collection.',
+                seedDescGtaAntioquia: 'Open-world street action build set in Antioquia from Zona Apps.',
+                seedDescRaterosHp: 'Action-packed street chase release (v4) from the Zona Apps collection.',
+                metaVersion: 'Version',
+                metaSize: 'Package Size',
+                metaSdk: 'Minimum Android',
+                metaArch: 'Architecture',
+                permsLabel: 'Permissions',
+                checksumLabel: 'Release / Checksum Note',
+                copyBtn: 'Copy',
+                copiedToast: 'Copied checksum/release note to clipboard.',
+                copyFailedToast: 'Unable to copy automatically.',
+                downloadsQueueTitle: 'Download Queue',
+                downloadsQueueSubtitle: 'Active & completed Zona Apps APK downloads',
+                clearFinishedBtn: 'Clear Finished',
+                doneBtn: 'Done',
+                noDownloadsYet: 'No downloads yet. Click <strong class="text-slate-200">Download APK</strong> on any app to open its GitHub release link.',
+                openedLinkStatus: 'Opened direct GitHub APK link',
+                openedLinkToast: 'Opened GitHub download link for {name} (v{version}).',
+                linkUnavailableToast: 'Download link for {name} ({asset}) is not available yet. Refreshing release info...',
+                savedInfoPrefix: 'Showing saved app info',
+                sourceStoreJson: 'store.json',
+                errHttp: '{label} (HTTP {status})',
+                errInvalidJson: '{label} (invalid JSON)',
+                errNetwork: '{label} (network error)',
+                errSummaryHttp: 'Server response issue: {items}.',
+                errSummaryJson: 'Data format issue: {items}.',
+                errSummaryNetwork: 'Unable to load from GitHub: {items}.',
+                updateBadge: 'Update Available',
+                updateModalTitle: 'New Version of Zona Apps',
+                updateSummary: 'A newer version of Zona Apps is ready to download and install.',
+                updateCurrentLabel: 'Installed Version',
+                updateAvailableLabel: 'Available Version',
+                updateNotesLabel: "What's New",
+                updateLaterBtn: 'Later',
+                updateNowBtn: 'Update Now'
+            }
+        };
+
+        function readSavedLanguage() {
+            try {
+                const stored = localStorage.getItem(ZONA_LANGUAGE_STORAGE_KEY);
+                if (stored === 'en' || stored === 'es') {
+                    return stored;
+                }
+            } catch (err) {
+                console.warn('Could not read saved language:', err);
+            }
+            return 'es';
+        }
+
+        let currentLanguage = readSavedLanguage();
+
+        function t(key, params = {}) {
+            const dict = ZONA_TRANSLATIONS[currentLanguage] || ZONA_TRANSLATIONS.es;
+            const fallbackDict = ZONA_TRANSLATIONS.es;
+            let template = Object.prototype.hasOwnProperty.call(dict, key)
+                ? dict[key]
+                : (Object.prototype.hasOwnProperty.call(fallbackDict, key) ? fallbackDict[key] : key);
+
+            if (typeof template === 'string' && params && typeof params === 'object') {
+                Object.keys(params).forEach(paramKey => {
+                    template = template.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(params[paramKey]));
+                });
+            }
+            return template;
+        }
+
+        function translateCategoryLabel(cat) {
+            if (cat === 'All') return t('categoryAll');
+            if (cat === 'Games') return t('categoryGames');
+            if (cat === 'Apps') return t('categoryApps');
+            return cat;
+        }
+
+        function localizeAppDescription(apk) {
+            if (!apk) return '';
+            const rawDesc = typeof apk.desc === 'string' ? apk.desc.trim() : '';
+            if (apk.id === 'corra-cacorra' && (!rawDesc || rawDesc === ZONA_TRANSLATIONS.en.seedDescCorraCacorra || rawDesc === ZONA_TRANSLATIONS.es.seedDescCorraCacorra)) {
+                return t('seedDescCorraCacorra');
+            }
+            if (apk.id === 'gta-antioquia' && (!rawDesc || rawDesc === ZONA_TRANSLATIONS.en.seedDescGtaAntioquia || rawDesc === ZONA_TRANSLATIONS.es.seedDescGtaAntioquia)) {
+                return t('seedDescGtaAntioquia');
+            }
+            if (apk.id === 'rateros-hp' && (!rawDesc || rawDesc === ZONA_TRANSLATIONS.en.seedDescRaterosHp || rawDesc === ZONA_TRANSLATIONS.es.seedDescRaterosHp)) {
+                return t('seedDescRaterosHp');
+            }
+            return rawDesc || t('defaultAppDesc');
+        }
+
+        function updateLanguageSelectorUi() {
+            const esBtn = document.getElementById('langOptionEs');
+            const enBtn = document.getElementById('langOptionEn');
+            const activeClasses = ['bg-emerald-500', 'text-slate-950', 'shadow'];
+            const inactiveClasses = ['text-slate-300', 'hover:text-white', 'bg-transparent'];
+
+            if (esBtn) {
+                const isEs = currentLanguage === 'es';
+                esBtn.setAttribute('aria-pressed', String(isEs));
+                esBtn.classList.remove(...activeClasses, ...inactiveClasses);
+                esBtn.classList.add(...(isEs ? activeClasses : inactiveClasses));
+            }
+            if (enBtn) {
+                const isEn = currentLanguage === 'en';
+                enBtn.setAttribute('aria-pressed', String(isEn));
+                enBtn.classList.remove(...activeClasses, ...inactiveClasses);
+                enBtn.classList.add(...(isEn ? activeClasses : inactiveClasses));
+            }
+        }
+
+        function applyStaticTranslations() {
+            document.documentElement.lang = currentLanguage;
+            document.title = t('pageTitle');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) {
+                    el.textContent = t(key);
+                }
+            });
+
+            const installedVersionEl = document.getElementById('zonaInstalledVersionLabel');
+            if (installedVersionEl) {
+                installedVersionEl.textContent = `· v${ZONA_APP_INSTALLED_VERSION}`;
+            }
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (key) {
+                    el.setAttribute('placeholder', t(key));
+                }
+            });
+
+            updateLanguageSelectorUi();
+        }
+
+        function setLanguage(lang) {
+            const nextLang = lang === 'en' ? 'en' : 'es';
+            currentLanguage = nextLang;
+            try {
+                localStorage.setItem(ZONA_LANGUAGE_STORAGE_KEY, nextLang);
+            } catch (err) {
+                console.warn('Could not persist language selection:', err);
+            }
+
+            applyStaticTranslations();
+            updateConnectionIndicator(isGitHubReachable);
+
+            if (lastFailureDescriptors.length > 0) {
+                releaseSyncError = formatEndpointFailureSummary(lastFailureDescriptors);
+                showBanner(`${t('savedInfoPrefix')} — ${releaseSyncError}`);
+            }
+
+            renderCategoryPills();
+            renderApkGrid();
+
+            if (activeModalApk) {
+                openDetailModal(activeModalApk.id);
+            }
+            if (!downloadsModalEl.classList.contains('hidden')) {
+                renderDownloadsList();
+            }
+            refreshZonaUpdateModalText();
+        }
+
+        /**
+         * Zona Apps — Android APK Hub
+         * Handles filtering, package inspection, download history,
+         * and direct real .apk download links.
+         */
+        const APK_CATALOG = [
+            {
+                id: 'corra-cacorra',
+                name: 'Corra Cacorra',
+                pkg: 'com.zonaapps.corracacorra',
+                category: 'Games',
+                version: '1.0',
+                sizeMb: 42.0,
+                rating: 4.9,
+                sdk: 'Android 8.0+',
+                arch: 'arm64-v8a, armeabi-v7a',
+                badgeBg: 'from-lime-400 to-emerald-600',
+                badgeText: 'CC',
+                iconUrl: 'https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/file_000000007c3081f5a98356077cb16806.png',
+                desc: 'Fast-paced mobile arcade runner from the Zona Apps collection.',
+                perms: ['INTERNET', 'VIBRATE'],
+                sha256: 'github-release-tag:apps',
+                assetName: 'corra-cacorra-v1.apk',
+                downloadUrl: ''
+            },
+            {
+                id: 'gta-antioquia',
+                name: 'GTA Antioquia',
+                pkg: 'com.zonaapps.gtaantioquia',
+                category: 'Games',
+                version: '3.0',
+                sizeMb: 88.5,
+                rating: 5.0,
+                sdk: 'Android 8.0+',
+                arch: 'arm64-v8a, armeabi-v7a',
+                badgeBg: 'from-yellow-400 to-amber-600',
+                badgeText: 'GA',
+                iconUrl: 'https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/file_00000000c56081f59cea3d988ed45c30.png',
+                desc: 'Open-world street action build set in Antioquia from Zona Apps.',
+                perms: ['INTERNET', 'VIBRATE', 'WRITE_EXTERNAL_STORAGE'],
+                sha256: 'github-release-tag:apps',
+                assetName: 'gta-antioquia-v3.apk',
+                downloadUrl: ''
+            },
+            {
+                id: 'rateros-hp',
+                name: 'Rateros HP',
+                pkg: 'com.zonaapps.rateroshp',
+                category: 'Games',
+                version: '4.0',
+                sizeMb: 64.0,
+                rating: 4.9,
+                sdk: 'Android 8.0+',
+                arch: 'arm64-v8a, armeabi-v7a',
+                badgeBg: 'from-rose-500 to-orange-600',
+                badgeText: 'RH',
+                iconUrl: 'https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES/file_0000000006a481f583f9360fc41be493.png',
+                desc: 'Action-packed street chase release (v4) from the Zona Apps collection.',
+                perms: ['INTERNET', 'VIBRATE'],
+                sha256: 'github-release-tag:apps',
+                assetName: 'rateros-hp-v4.apk',
+                downloadUrl: ''
+            }
+        ];
+
+        const GITHUB_APPS_RELEASE_API = 'https://api.github.com/repos/sybausix9-blip/Zona-apps/releases/tags/apps';
+        const GITHUB_IMAGES_RELEASE_API = 'https://api.github.com/repos/sybausix9-blip/Zona-apps/releases/tags/IMAGES';
+        const GITHUB_APPS_DOWNLOAD_BASE = 'https://github.com/sybausix9-blip/Zona-apps/releases/download/apps';
+        const GITHUB_IMAGES_DOWNLOAD_BASE = 'https://github.com/sybausix9-blip/Zona-apps/releases/download/IMAGES';
+        const GITHUB_STORE_JSON_URL = 'https://raw.githubusercontent.com/sybausix9-blip/Zona-apps/main/store.json';
+        let releaseSyncError = '';
+        let lastFailureDescriptors = [];
+
+        let selectedCategory = 'All';
+        let searchQuery = '';
+        let activeModalApk = null;
+        const downloads = new Map();
+
+        // DOM references
+        const categoryFiltersEl = document.getElementById('categoryFilters');
+        const searchInputEl = document.getElementById('searchInput');
+        const apkGridEl = document.getElementById('apkGrid');
+        const emptyStateEl = document.getElementById('emptyState');
+        const resultsHeadingEl = document.getElementById('resultsHeading');
+        const resultsCountEl = document.getElementById('resultsCount');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+        const openSettingsBtnEl = document.getElementById('openSettingsBtn');
+        const closeSettingsBtnEl = document.getElementById('closeSettingsBtn');
+        const settingsSectionEl = document.getElementById('settingsSection');
+
+        const statusBannerEl = document.getElementById('statusBanner');
+        const statusBannerTextEl = document.getElementById('statusBannerText');
+        const closeBannerBtn = document.getElementById('closeBannerBtn');
+
+        const detailModalEl = document.getElementById('detailModal');
+        const closeDetailBtn = document.getElementById('closeDetailBtn');
+        const modalSecondaryCloseEl = document.getElementById('modalSecondaryClose');
+        const modalDownloadBtnEl = document.getElementById('modalDownloadBtn');
+        const copyShaBtnEl = document.getElementById('copyShaBtn');
+
+        const downloadsModalEl = document.getElementById('downloadsModal');
+        const openDownloadsBtnEl = document.getElementById('openDownloadsBtn');
+        const closeDownloadsBtnEl = document.getElementById('closeDownloadsBtn');
+        const doneDownloadsBtnEl = document.getElementById('doneDownloadsBtn');
+        const clearCompletedBtnEl = document.getElementById('clearCompletedBtn');
+        const downloadsListEl = document.getElementById('downloadsList');
+        const downloadBadgeEl = document.getElementById('downloadBadge');
+
+        function showBanner(msg) {
+            statusBannerTextEl.textContent = msg;
+            statusBannerEl.classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            statusBannerEl.classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderCategoryPills() {
+            categoryFiltersEl.innerHTML = '';
+            const catalogCategories = [];
+            const seenCategories = new Set(['All']);
+
+            APK_CATALOG.forEach(apk => {
+                const rawCat = apk && typeof apk.category === 'string' ? apk.category.trim() : '';
+                if (rawCat && !seenCategories.has(rawCat)) {
+                    seenCategories.add(rawCat);
+                    catalogCategories.push(rawCat);
+                }
+            });
+
+            const dynamicCategories = ['All', ...catalogCategories];
+
+            if (!dynamicCategories.includes(selectedCategory)) {
+                selectedCategory = 'All';
+            }
+
+            dynamicCategories.forEach(cat => {
+                const active = cat === selectedCategory;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = translateCategoryLabel(cat);
+                btn.className = active
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70 cursor-pointer';
+                btn.addEventListener('click', () => {
+                    selectedCategory = cat;
+                    renderCategoryPills();
+                    renderApkGrid();
+                });
+                categoryFiltersEl.appendChild(btn);
+            });
+        }
+
+        function getFilteredApks() {
+            const q = searchQuery.trim().toLowerCase();
+            return APK_CATALOG.filter(apk => {
+                const apkCategory = typeof apk.category === 'string' ? apk.category.trim() : '';
+                const matchesCat = selectedCategory === 'All' || apkCategory === selectedCategory;
+                const localizedDesc = localizeAppDescription(apk);
+                const matchesQuery =
+                    !q ||
+                    apk.name.toLowerCase().includes(q) ||
+                    apk.pkg.toLowerCase().includes(q) ||
+                    apkCategory.toLowerCase().includes(q) ||
+                    translateCategoryLabel(apkCategory).toLowerCase().includes(q) ||
+                    apk.desc.toLowerCase().includes(q) ||
+                    localizedDesc.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+        }
+
+        function renderApkGrid() {
+            const list = getFilteredApks();
+            const localizedCatLabel = translateCategoryLabel(selectedCategory);
+            resultsHeadingEl.textContent = selectedCategory === 'All'
+                ? t('allApksHeading')
+                : t('categoryApksHeading', { category: localizedCatLabel });
+
+            const pkgWord = list.length === 1 ? t('packageSingular') : t('packagePlural');
+            resultsCountEl.textContent = `${list.length} ${pkgWord}${releaseSyncError ? ` ${t('releaseCheckFailedSuffix')}` : ''}`;
+
+            if (list.length === 0) {
+                apkGridEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+            apkGridEl.innerHTML = list.map(apk => {
+                const dl = downloads.get(apk.id);
+                const resolvedHref = apk.downloadUrl || '#';
+                const displayDesc = localizeAppDescription(apk);
+                const displayCat = translateCategoryLabel(apk.category);
+                const actionButtonHtml = apk.downloadUrl
+                    ? `
+                    <a
+                        href="${escapeHtml(resolvedHref)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-action="download"
+                        data-id="${escapeHtml(apk.id)}"
+                        class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap"
+                    >
+                        ${dl ? escapeHtml(t('downloadAgainBtn')) : escapeHtml(t('downloadApkBtn'))}
+                    </a>`
+                    : `
+                    <button
+                        type="button"
+                        data-action="download"
+                        data-id="${escapeHtml(apk.id)}"
+                        class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                    >
+                        ${escapeHtml(t('downloadApkBtn'))}
+                    </button>`;
+
+                return `
+                    <article class="rounded-3xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 p-5 flex flex-col justify-between gap-4 transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-950 flex items-center justify-center font-extrabold text-slate-950 text-sm shadow-md shrink-0 overflow-hidden">
+                                ${apk.iconUrl
+                                    ? `<img src="${escapeHtml(apk.iconUrl)}" alt="${escapeHtml(apk.name)} icon" class="w-full h-full object-cover" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';" />`
+                                    : ''}
+                                <span class="${apk.iconUrl ? 'hidden' : 'flex'} w-full h-full rounded-2xl bg-gradient-to-br ${escapeHtml(apk.badgeBg || 'from-emerald-400 to-teal-600')} items-center justify-center text-slate-950 font-extrabold text-sm">${escapeHtml(apk.badgeText || apk.name.slice(0, 2).toUpperCase())}</span>
+                            </div>
+                            <div class="min-w-0">
+                                        <h4 class="font-bold text-white text-base truncate">${escapeHtml(apk.name)}</h4>
+                                        <p class="text-[11px] text-slate-400 truncate">${escapeHtml(apk.pkg)}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold shrink-0">
+                                    ${escapeHtml(displayCat)}
+                                </span>
+                            </div>
+
+                            <p class="text-xs text-slate-300 mt-3 line-clamp-2 leading-relaxed">${escapeHtml(displayDesc)}</p>
+
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3.5 text-[11px] text-slate-400">
+                                <span>v${escapeHtml(apk.version)}</span>
+                                <span>•</span>
+                                <span>${apk.sizeMb.toFixed(1)} MB</span>
+                                <span>•</span>
+                                <span>★ ${apk.rating.toFixed(1)}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-1.5 pt-3 border-t border-slate-800/80">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <button type="button" data-action="details" data-id="${escapeHtml(apk.id)}" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer whitespace-nowrap">
+                                    ${escapeHtml(t('detailsBtn'))}
+                                </button>
+                                <button type="button" data-action="share" data-id="${escapeHtml(apk.id)}" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer whitespace-nowrap">
+                                    ${escapeHtml(t('shareBtn'))}
+                                </button>
+                            </div>
+                            ${actionButtonHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            apkGridEl.querySelectorAll('[data-action]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const action = el.getAttribute('data-action');
+                    const id = el.getAttribute('data-id');
+                    if (action === 'details') {
+                        openDetailModal(id);
+                    } else if (action === 'share') {
+                        shareApkLink(id);
+                    } else if (action === 'download') {
+                        recordApkDownload(id);
+                    }
+                });
+            });
+        }
+
+        function openDetailModal(id) {
+            const apk = APK_CATALOG.find(item => item.id === id);
+            if (!apk) return;
+            activeModalApk = apk;
+
+            document.getElementById('modalIcon').className = 'w-12 h-12 rounded-2xl bg-slate-950 flex items-center justify-center font-extrabold text-slate-950 shrink-0 overflow-hidden';
+            document.getElementById('modalIcon').innerHTML = `<img src="${escapeHtml(apk.iconUrl)}" alt="${escapeHtml(apk.name)} icon" class="w-full h-full object-cover" />`;
+            document.getElementById('modalTitle').textContent = apk.name;
+            document.getElementById('modalPkg').textContent = apk.pkg;
+            document.getElementById('modalDesc').textContent = localizeAppDescription(apk);
+            document.getElementById('modalVersion').textContent = `v${apk.version}`;
+            document.getElementById('modalSize').textContent = `${apk.sizeMb.toFixed(1)} MB`;
+            document.getElementById('modalSdk').textContent = apk.sdk;
+            document.getElementById('modalArch').textContent = apk.arch;
+            document.getElementById('modalSha').textContent = apk.sha256;
+
+            const permsEl = document.getElementById('modalPerms');
+            permsEl.innerHTML = apk.perms
+                .map(p => `<span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-200">${escapeHtml(p)}</span>`)
+                .join('');
+
+            detailModalEl.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            detailModalEl.classList.add('hidden');
+            activeModalApk = null;
+        }
+
+        function openDirectApkLink(apk) {
+            if (!apk || !apk.downloadUrl) return;
+            window.open(apk.downloadUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function copyTextToClipboardFallback(text) {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+            }
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(temp);
+            return Promise.resolve(ok);
+        }
+
+        // Retrieves the Zona Apps installer URL from in-memory manifest data if present,
+        // or fetches zona-app-version.json on demand when Share is pressed.
+        async function resolveZonaAppsApkUrlForShare() {
+            if (zonaPendingUpdatePayload && isValidHttpApkUrl(zonaPendingUpdatePayload.apkUrl)) {
+                return zonaPendingUpdatePayload.apkUrl.trim();
+            }
+
+            try {
+                const separator = ZONA_APP_VERSION_MANIFEST_URL.includes('?') ? '&' : '?';
+                const uncachedManifestUrl = `${ZONA_APP_VERSION_MANIFEST_URL}${separator}_t=${Date.now()}`;
+                const manifest = await fetchJsonWithTimeout(uncachedManifestUrl, 8000);
+                if (!manifest || typeof manifest !== 'object') return '';
+
+                const rawApkUrl = typeof manifest.apkUrl === 'string' ? manifest.apkUrl.trim() : '';
+                if (!isValidHttpApkUrl(rawApkUrl)) return '';
+
+                const rawVersion = typeof manifest.version === 'string'
+                    ? manifest.version.trim().replace(/^v/i, '')
+                    : '';
+
+                if (rawVersion && !zonaPendingUpdatePayload) {
+                    zonaPendingUpdatePayload = {
+                        version: rawVersion,
+                        apkUrl: rawApkUrl,
+                        releaseNotes: typeof manifest.releaseNotes === 'string'
+                            ? manifest.releaseNotes.trim()
+                            : (typeof manifest.notes === 'string' ? manifest.notes.trim() : ''),
+                        releaseNotesEs: typeof manifest.releaseNotes_es === 'string'
+                            ? manifest.releaseNotes_es.trim()
+                            : '',
+                        releaseNotesEn: typeof manifest.releaseNotes_en === 'string'
+                            ? manifest.releaseNotes_en.trim()
+                            : ''
+                    };
+                }
+
+                return rawApkUrl;
+            } catch (err) {
+                return '';
+            }
+        }
+
+        async function shareApkLink(id) {
+            const apk = APK_CATALOG.find(item => item.id === id);
+            if (!apk) return;
+
+            const zonaApkUrl = await resolveZonaAppsApkUrlForShare();
+            if (!zonaApkUrl) {
+                showBanner(t('shareUrlUnavailableToast'));
+                return;
+            }
+
+            const rawDesc = typeof apk.desc === 'string' ? apk.desc.trim() : '';
+            const appDescription = rawDesc || t('shareFallbackDesc');
+            const formattedMessage = t('shareText', {
+                name: apk.name,
+                description: appDescription,
+                zonaApkUrl
+            });
+
+            if (typeof navigator.share === 'function') {
+                try {
+                    await navigator.share({
+                        title: apk.name,
+                        text: formattedMessage
+                    });
+                    showBanner(t('sharedToast', { name: apk.name }));
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        return;
+                    }
+                }
+            }
+
+            const copied = await copyTextToClipboardFallback(formattedMessage);
+            showBanner(copied ? t('copiedShareLinkToast', { name: apk.name }) : t('copyFailedToast'));
+        }
+
+        function updateDownloadBadge() {
+            downloadBadgeEl.textContent = String(downloads.size);
+        }
+
+        function renderDownloadsList() {
+            const entries = Array.from(downloads.values());
+            if (entries.length === 0) {
+                downloadsListEl.innerHTML = `
+                    <div class="rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-400">
+                        ${t('noDownloadsYet')}
+                    </div>`;
+                return;
+            }
+
+            downloadsListEl.innerHTML = entries.map(item => `
+                <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${escapeHtml(item.apk.name)} <span class="text-slate-400 font-normal">v${escapeHtml(item.apk.version)}</span></div>
+                        <div class="text-[11px] text-emerald-400">${escapeHtml(t('openedLinkStatus'))}</div>
+                    </div>
+                    <a
+                        href="${escapeHtml(item.apk.downloadUrl || '#')}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-emerald-300 shrink-0 cursor-pointer"
+                    >
+                        ${escapeHtml(t('downloadApkBtn'))}
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function applyReleaseAssetsToCatalog(releaseData) {
+            const assets = Array.isArray(releaseData && releaseData.assets) ? releaseData.assets : [];
+            const assetMap = new Map();
+
+            assets.forEach(asset => {
+                if (asset && typeof asset.name === 'string' && typeof asset.browser_download_url === 'string') {
+                    assetMap.set(asset.name, asset);
+                }
+            });
+
+            APK_CATALOG.forEach(apk => {
+                const lookupName = apk.assetName || apk.apkFilename || '';
+                const matchedAsset = lookupName ? assetMap.get(lookupName) : null;
+                if (matchedAsset) {
+                    apk.downloadUrl = matchedAsset.browser_download_url;
+                    if (typeof matchedAsset.size === 'number' && matchedAsset.size > 0) {
+                        apk.sizeMb = matchedAsset.size / (1024 * 1024);
+                    }
+                    apk.sha256 = matchedAsset.digest || `release:apps (${matchedAsset.name})`;
+                } else {
+                    apk.downloadUrl = '';
+                }
+            });
+        }
+
+        function buildAssetUrlMap(releaseData) {
+            const urlMap = new Map();
+            const assets = Array.isArray(releaseData && releaseData.assets) ? releaseData.assets : [];
+            assets.forEach(asset => {
+                if (asset && typeof asset.name === 'string' && typeof asset.browser_download_url === 'string') {
+                    urlMap.set(asset.name, asset.browser_download_url);
+                }
+            });
+            return urlMap;
+        }
+
+        function buildDirectReleaseAssetUrl(baseUrl, filenameOrUrl) {
+            if (!filenameOrUrl || typeof filenameOrUrl !== 'string') return '';
+            const trimmed = filenameOrUrl.trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            const cleanName = trimmed
+                .replace(/^\/+/, '')
+                .replace(/^(?:releases\/download\/(?:apps|IMAGES)\/)/i, '');
+            return `${baseUrl}/${encodeURIComponent(cleanName)}`;
+        }
+
+        // =========================================================================
+        // Post-Startup Non-Blocking App Self-Update Checker
+        // =========================================================================
+        let zonaUpdateCheckScheduled = false;
+        let zonaUpdateDismissedThisSession = false;
+        let zonaPendingUpdatePayload = null;
+
+        function parseSemanticVersionParts(versionStr) {
+            if (typeof versionStr !== 'string') return null;
+            const cleaned = versionStr.trim().replace(/^v/i, '');
+            if (!cleaned) return null;
+            const core = cleaned.split(/[-+]/)[0];
+            if (!/^\d+(?:\.\d+)*$/.test(core)) return null;
+            return core.split('.').map(part => parseInt(part, 10));
+        }
+
+        function isRemoteVersionNewer(remoteVersionStr, installedVersionStr) {
+            const remoteParts = parseSemanticVersionParts(remoteVersionStr);
+            const installedParts = parseSemanticVersionParts(installedVersionStr);
+            if (!remoteParts || !installedParts) return false;
+
+            const maxLen = Math.max(remoteParts.length, installedParts.length);
+            for (let i = 0; i < maxLen; i++) {
+                const r = i < remoteParts.length ? remoteParts[i] : 0;
+                const c = i < installedParts.length ? installedParts[i] : 0;
+                if (r > c) return true;
+                if (r < c) return false;
+            }
+            return false;
+        }
+
+        function isValidHttpApkUrl(rawUrl) {
+            if (typeof rawUrl !== 'string') return false;
+            const trimmed = rawUrl.trim();
+            if (!trimmed) return false;
+            try {
+                const parsed = new URL(trimmed);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function refreshZonaUpdateModalText() {
+            const modalEl = document.getElementById('zonaUpdateModal');
+            if (!modalEl || !zonaPendingUpdatePayload) return;
+
+            const summaryEl = document.getElementById('zonaUpdateSummary');
+            const currentValEl = document.getElementById('zonaUpdateCurrentVal');
+            const availableValEl = document.getElementById('zonaUpdateAvailableVal');
+            const notesWrapEl = document.getElementById('zonaUpdateNotesWrap');
+            const notesTextEl = document.getElementById('zonaUpdateNotesText');
+
+            if (summaryEl) summaryEl.textContent = t('updateSummary');
+            if (currentValEl) currentValEl.textContent = `v${ZONA_APP_INSTALLED_VERSION}`;
+            if (availableValEl) availableValEl.textContent = `v${zonaPendingUpdatePayload.version}`;
+
+            const notes = currentLanguage === 'es'
+                ? (zonaPendingUpdatePayload.releaseNotesEs || zonaPendingUpdatePayload.releaseNotes)
+                : (zonaPendingUpdatePayload.releaseNotesEn || zonaPendingUpdatePayload.releaseNotes);
+
+            if (notesWrapEl && notesTextEl) {
+                if (notes) {
+                    notesTextEl.textContent = notes;
+                    notesWrapEl.classList.remove('hidden');
+                } else {
+                    notesWrapEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function showZonaUpdateModal(payload) {
+            if (zonaUpdateDismissedThisSession || !payload) return;
+            const modalEl = document.getElementById('zonaUpdateModal');
+            const nowBtnEl = document.getElementById('zonaUpdateNowBtn');
+            const currentValEl = document.getElementById('zonaUpdateCurrentVal');
+            const availableValEl = document.getElementById('zonaUpdateAvailableVal');
+            if (!modalEl || !nowBtnEl) return;
+
+            zonaPendingUpdatePayload = payload;
+            nowBtnEl.href = payload.apkUrl;
+            if (currentValEl) currentValEl.textContent = `v${ZONA_APP_INSTALLED_VERSION}`;
+            if (availableValEl) availableValEl.textContent = `v${payload.version}`;
+            refreshZonaUpdateModalText();
+            modalEl.classList.remove('hidden');
+        }
+
+        function dismissZonaUpdateModal() {
+            zonaUpdateDismissedThisSession = true;
+            const modalEl = document.getElementById('zonaUpdateModal');
+            if (modalEl) {
+                modalEl.classList.add('hidden');
+            }
+        }
+
+        async function runZonaPostStartupUpdateCheck() {
+            if (zonaUpdateDismissedThisSession) return;
+            try {
+                const separator = ZONA_APP_VERSION_MANIFEST_URL.includes('?') ? '&' : '?';
+                const uncachedManifestUrl = `${ZONA_APP_VERSION_MANIFEST_URL}${separator}_t=${Date.now()}`;
+                const manifest = await fetchJsonWithTimeout(uncachedManifestUrl, 8000);
+
+                if (!manifest || typeof manifest !== 'object') return;
+
+                const rawVersion = typeof manifest.version === 'string'
+                    ? manifest.version.trim().replace(/^v/i, '')
+                    : '';
+                const rawApkUrl = typeof manifest.apkUrl === 'string'
+                    ? manifest.apkUrl.trim()
+                    : '';
+
+                if (!rawVersion || !isValidHttpApkUrl(rawApkUrl)) return;
+                if (!isRemoteVersionNewer(rawVersion, ZONA_APP_INSTALLED_VERSION)) return;
+
+                const releaseNotes = typeof manifest.releaseNotes === 'string'
+                    ? manifest.releaseNotes.trim()
+                    : (typeof manifest.notes === 'string' ? manifest.notes.trim() : '');
+                const releaseNotesEs = typeof manifest.releaseNotes_es === 'string'
+                    ? manifest.releaseNotes_es.trim()
+                    : '';
+                const releaseNotesEn = typeof manifest.releaseNotes_en === 'string'
+                    ? manifest.releaseNotes_en.trim()
+                    : '';
+
+                showZonaUpdateModal({
+                    version: rawVersion,
+                    apkUrl: rawApkUrl,
+                    releaseNotes,
+                    releaseNotesEs,
+                    releaseNotesEn
+                });
+            } catch (err) {
+                // Silent failure by design: never interrupt or block store usage
+            }
+        }
+
+        function schedulePostStartupUpdateCheck() {
+            if (zonaUpdateCheckScheduled || zonaUpdateDismissedThisSession) return;
+            zonaUpdateCheckScheduled = true;
+
+            setTimeout(() => {
+                runZonaPostStartupUpdateCheck().catch(() => {});
+            }, 2000);
+        }
+
+        (function bindZonaUpdateModalControls() {
+            const modalEl = document.getElementById('zonaUpdateModal');
+            const laterBtnEl = document.getElementById('zonaUpdateLaterBtn');
+            const closeXEl = document.getElementById('zonaUpdateCloseX');
+            const nowBtnEl = document.getElementById('zonaUpdateNowBtn');
+
+            if (laterBtnEl) {
+                laterBtnEl.addEventListener('click', dismissZonaUpdateModal);
+            }
+            if (closeXEl) {
+                closeXEl.addEventListener('click', dismissZonaUpdateModal);
+            }
+            if (modalEl) {
+                modalEl.addEventListener('click', e => {
+                    if (e.target === modalEl) {
+                        dismissZonaUpdateModal();
+                    }
+                });
+            }
+            if (nowBtnEl) {
+                nowBtnEl.addEventListener('click', e => {
+                    if (!zonaPendingUpdatePayload || !isValidHttpApkUrl(zonaPendingUpdatePayload.apkUrl)) {
+                        e.preventDefault();
+                        return;
+                    }
+                    const targetUrl = zonaPendingUpdatePayload.apkUrl;
+                    dismissZonaUpdateModal();
+                    try {
+                        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                        e.preventDefault();
+                    } catch (err) {
+                        // Allow native anchor href fallback if window.open is restricted
+                    }
+                });
+            }
+        })();
+
+        function applyStoreLogoUrl(logoUrl) {
+            if (!logoUrl) return;
+            document.querySelectorAll('.zona-gate-icon-wrap img, #zonaMainIcon').forEach(img => {
+                img.onerror = function () {
+                    this.style.display = 'none';
+                };
+                img.style.display = '';
+                img.src = logoUrl;
+            });
+        }
+
+        function normalizeCatalogEntry(rawItem, index = 0) {
+            if (!rawItem || typeof rawItem !== 'object') return null;
+
+            const rawName = typeof rawItem.name === 'string' && rawItem.name.trim()
+                ? rawItem.name.trim()
+                : (typeof rawItem.title === 'string' && rawItem.title.trim() ? rawItem.title.trim() : '');
+            const rawApk = typeof rawItem.apk === 'string' && rawItem.apk.trim()
+                ? rawItem.apk.trim()
+                : (typeof rawItem.apkFilename === 'string' && rawItem.apkFilename.trim()
+                    ? rawItem.apkFilename.trim()
+                    : '');
+            const name = rawName || (rawApk ? rawApk.replace(/\.apk$/i, '') : `App ${index + 1}`);
+
+            const slug = name
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '') || `app-${index + 1}`;
+
+            const existing = APK_CATALOG.find(item => item.id === slug || item.name.toLowerCase() === name.toLowerCase());
+
+            const apkFilename = rawApk || (existing ? existing.assetName : '');
+
+            const imageFilename = typeof rawItem.image === 'string' && rawItem.image.trim()
+                ? rawItem.image.trim()
+                : (typeof rawItem.icon === 'string' && rawItem.icon.trim()
+                    ? rawItem.icon.trim()
+                    : (existing ? existing.imageFilename || '' : ''));
+
+            const directDownloadUrl = typeof rawItem.downloadUrl === 'string' && rawItem.downloadUrl.trim()
+                ? rawItem.downloadUrl.trim()
+                : (apkFilename ? buildDirectReleaseAssetUrl(GITHUB_APPS_DOWNLOAD_BASE, apkFilename) : (existing ? existing.downloadUrl : ''));
+
+            const directIconUrl = typeof rawItem.iconUrl === 'string' && rawItem.iconUrl.trim()
+                ? rawItem.iconUrl.trim()
+                : (imageFilename ? buildDirectReleaseAssetUrl(GITHUB_IMAGES_DOWNLOAD_BASE, imageFilename) : (existing ? existing.iconUrl : ''));
+
+            const parsedSize = Number(rawItem.sizeMb ?? rawItem.size);
+            const sizeMb = Number.isFinite(parsedSize) && parsedSize > 0
+                ? parsedSize
+                : (existing ? existing.sizeMb : 50.0);
+
+            const parsedRating = Number(rawItem.rating);
+            const rating = Number.isFinite(parsedRating) && parsedRating > 0
+                ? parsedRating
+                : (existing ? existing.rating : 4.9);
+
+            return {
+                id: typeof rawItem.id === 'string' && rawItem.id.trim() ? rawItem.id.trim() : slug,
+                name,
+                pkg: typeof rawItem.pkg === 'string' && rawItem.pkg.trim()
+                    ? rawItem.pkg.trim()
+                    : (typeof rawItem.package === 'string' && rawItem.package.trim()
+                        ? rawItem.package.trim()
+                        : (existing ? existing.pkg : `com.zonaapps.${slug.replace(/-/g, '')}`)),
+                category: typeof rawItem.category === 'string' && rawItem.category.trim()
+                    ? rawItem.category.trim()
+                    : (existing && typeof existing.category === 'string' && existing.category.trim()
+                        ? existing.category.trim()
+                        : 'Games'),
+                version: typeof rawItem.version === 'string' && rawItem.version.trim()
+                    ? rawItem.version.trim()
+                    : (existing ? existing.version : '1.0'),
+                sizeMb,
+                rating,
+                sdk: typeof rawItem.sdk === 'string' && rawItem.sdk.trim()
+                    ? rawItem.sdk.trim()
+                    : (existing ? existing.sdk : 'Android 8.0+'),
+                arch: typeof rawItem.arch === 'string' && rawItem.arch.trim()
+                    ? rawItem.arch.trim()
+                    : (existing ? existing.arch : 'arm64-v8a, armeabi-v7a'),
+                badgeBg: existing ? existing.badgeBg : 'from-emerald-400 to-teal-600',
+                badgeText: existing ? existing.badgeText : name.slice(0, 2).toUpperCase(),
+                imageFilename,
+                iconUrl: directIconUrl,
+                desc: typeof rawItem.description === 'string' && rawItem.description.trim()
+                    ? rawItem.description.trim()
+                    : (typeof rawItem.desc === 'string' && rawItem.desc.trim()
+                        ? rawItem.desc.trim()
+                        : (existing ? existing.desc : t('defaultAppDesc'))),
+                perms: Array.isArray(rawItem.perms) && rawItem.perms.length > 0
+                    ? rawItem.perms.map(p => String(p))
+                    : (existing ? existing.perms : ['INTERNET', 'VIBRATE']),
+                sha256: apkFilename ? `release:apps (${apkFilename})` : (existing ? existing.sha256 : 'github-release-tag:apps'),
+                assetName: apkFilename,
+                downloadUrl: directDownloadUrl
+            };
+        }
+
+        const ZONA_CATALOG_CACHE_KEY = 'zona_apps_last_catalog_v1';
+        let catalogRefreshPromise = null;
+
+        function loadCachedCatalogSnapshot() {
+            try {
+                const raw = localStorage.getItem(ZONA_CATALOG_CACHE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.apps) && parsed.apps.length > 0) {
+                    const normalizedCached = parsed.apps
+                        .map((item, idx) => normalizeCatalogEntry(item, idx))
+                        .filter(Boolean);
+                    if (normalizedCached.length > 0) {
+                        APK_CATALOG.splice(0, APK_CATALOG.length, ...normalizedCached);
+                    }
+                    if (typeof parsed.logoUrl === 'string' && parsed.logoUrl.trim()) {
+                        applyStoreLogoUrl(parsed.logoUrl.trim());
+                    }
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Could not read cached catalog:', err);
+            }
+            return false;
+        }
+
+        function saveCatalogSnapshot(logoUrl) {
+            try {
+                localStorage.setItem(
+                    ZONA_CATALOG_CACHE_KEY,
+                    JSON.stringify({
+                        savedAt: Date.now(),
+                        logoUrl: logoUrl || '',
+                        apps: APK_CATALOG
+                    })
+                );
+            } catch (err) {
+                console.warn('Could not cache catalog:', err);
+            }
+        }
+
+        // Synchronizes catalog metadata from store.json and resolves direct release download URLs
+        // with single-flight deduplication and cached catalog preservation.
+        function refreshAppsReleaseFromGitHub() {
+            if (catalogRefreshPromise) {
+                return catalogRefreshPromise;
+            }
+
+            catalogRefreshPromise = (async () => {
+                releaseSyncError = '';
+                lastFailureDescriptors = [];
+                hydrateDefaultReleaseUrls();
+                const failures = [];
+                let resolvedLogoUrl = '';
+
+                try {
+                    const storeData = await fetchJsonWithTimeout(GITHUB_STORE_JSON_URL, ZONA_ENDPOINT_TIMEOUT_MS);
+                    const appsArray = Array.isArray(storeData)
+                        ? storeData
+                        : (storeData && typeof storeData === 'object' && Array.isArray(storeData.apps)
+                            ? storeData.apps
+                            : null);
+
+                    if (appsArray) {
+                        const logoFilename = storeData && !Array.isArray(storeData) && typeof storeData.logo === 'string' && storeData.logo.trim()
+                            ? storeData.logo.trim()
+                            : 'zona-apps.png';
+                        resolvedLogoUrl = buildDirectReleaseAssetUrl(GITHUB_IMAGES_DOWNLOAD_BASE, logoFilename);
+                        if (resolvedLogoUrl) {
+                            applyStoreLogoUrl(resolvedLogoUrl);
+                        }
+
+                        const nextCatalog = appsArray
+                            .map((item, idx) => normalizeCatalogEntry(item, idx))
+                            .filter(Boolean);
+
+                        if (nextCatalog.length > 0) {
+                            APK_CATALOG.splice(0, APK_CATALOG.length, ...nextCatalog);
+                            saveCatalogSnapshot(resolvedLogoUrl);
+                        }
+                    } else {
+                        failures.push({ labelKey: 'sourceStoreJson', kind: 'json' });
+                    }
+                } catch (err) {
+                    const reason = err || {};
+                    failures.push({
+                        labelKey: 'sourceStoreJson',
+                        kind: reason.kind || 'network',
+                        status: reason.status || null,
+                        apiMessage: reason.apiMessage || ''
+                    });
+                }
+
+                if (failures.length > 0) {
+                    lastFailureDescriptors = failures;
+                    releaseSyncError = formatEndpointFailureSummary(failures);
+                    showBanner(`${t('savedInfoPrefix')} — ${releaseSyncError}`);
+                } else {
+                    lastFailureDescriptors = [];
+                    hideBanner();
+                }
+
+                try {
+                    renderCategoryPills();
+                    renderApkGrid();
+                    if (activeModalApk) {
+                        const updatedActive = APK_CATALOG.find(item => item.id === activeModalApk.id);
+                        if (updatedActive) {
+                            openDetailModal(updatedActive.id);
+                        }
+                    }
+                    if (!downloadsModalEl.classList.contains('hidden')) {
+                        renderDownloadsList();
+                    }
+                } catch (renderErr) {
+                    console.warn('Error rendering updated catalog:', renderErr);
+                }
+
+                return { ok: failures.length === 0, failures };
+            })().finally(() => {
+                catalogRefreshPromise = null;
+            });
+
+            return catalogRefreshPromise;
+        }
+
+        function hydrateDefaultReleaseUrls() {
+            APK_CATALOG.forEach(apk => {
+                if (!apk.downloadUrl && apk.assetName) {
+                    apk.downloadUrl = buildDirectReleaseAssetUrl(GITHUB_APPS_DOWNLOAD_BASE, apk.assetName);
+                }
+                if (!apk.iconUrl && apk.imageFilename) {
+                    apk.iconUrl = buildDirectReleaseAssetUrl(GITHUB_IMAGES_DOWNLOAD_BASE, apk.imageFilename);
+                }
+            });
+        }
+
+        function fetchTextViaXhr(url, timeoutMs = 10000) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.timeout = timeoutMs;
+                    xhr.onload = function () {
+                        resolve({
+                            ok: xhr.status >= 200 && xhr.status < 300,
+                            status: xhr.status,
+                            text: xhr.responseText || ''
+                        });
+                    };
+                    xhr.onerror = function () {
+                        const err = new Error(`XHR network error for ${url}`);
+                        err.kind = 'network';
+                        reject(err);
+                    };
+                    xhr.ontimeout = function () {
+                        const err = new Error(`XHR request timed out after ${timeoutMs}ms for ${url}`);
+                        err.kind = 'network';
+                        reject(err);
+                    };
+                    xhr.send();
+                } catch (e) {
+                    const err = new Error(`XHR setup failed for ${url}: ${e && e.message ? e.message : 'error'}`);
+                    err.kind = 'network';
+                    reject(err);
+                }
+            });
+        }
+
+        // Fetches and parses store.json without custom headers or query strings that can trigger
+        // CORS/WebView rejections on raw.githubusercontent.com, falling back to XMLHttpRequest if needed.
+        async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+            let status = 0;
+            let ok = false;
+            let rawText = '';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    mode: 'cors',
+                    credentials: 'omit',
+                    signal: controller ? controller.signal : undefined
+                });
+                status = response.status;
+                ok = response.ok;
+                rawText = await response.text();
+            } catch (fetchErr) {
+                if (timeoutId) clearTimeout(timeoutId);
+                try {
+                    const xhrRes = await fetchTextViaXhr(url, timeoutMs);
+                    status = xhrRes.status;
+                    ok = xhrRes.ok;
+                    rawText = xhrRes.text;
+                } catch (xhrErr) {
+                    const netErr = new Error(
+                        `Network request failed for ${url}: ${fetchErr && fetchErr.message ? fetchErr.message : 'unreachable'}`
+                    );
+                    netErr.kind = 'network';
+                    throw netErr;
+                }
+            } finally {
+                if (timeoutId) clearTimeout(timeoutId);
+            }
+
+            if (!ok) {
+                const httpErr = new Error(`HTTP ${status} for ${url}`);
+                httpErr.kind = 'http';
+                httpErr.status = status;
+                throw httpErr;
+            }
+
+            const cleanedText = rawText.replace(/^\uFEFF/, '').trim();
+            try {
+                return JSON.parse(cleanedText);
+            } catch (parseErr) {
+                const jsonErr = new Error(
+                    `Invalid JSON from ${url}: ${parseErr && parseErr.message ? parseErr.message : 'parse error'}`
+                );
+                jsonErr.kind = 'json';
+                throw jsonErr;
+            }
+        }
+
+        function formatEndpointFailureSummary(failures) {
+            if (!failures || failures.length === 0) return '';
+            const kinds = new Set(failures.map(f => f.kind));
+            const labels = failures.map(f => {
+                const resolvedLabel = f.labelKey ? t(f.labelKey) : (f.label || t('sourceStoreJson'));
+                if (f.kind === 'http') {
+                    return t('errHttp', { label: resolvedLabel, status: f.status || 'error' });
+                }
+                if (f.kind === 'json') {
+                    return t('errInvalidJson', { label: resolvedLabel });
+                }
+                return t('errNetwork', { label: resolvedLabel });
+            });
+
+            const joined = labels.join(', ');
+            if (kinds.size === 1 && kinds.has('http')) {
+                return t('errSummaryHttp', { items: joined });
+            }
+            if (kinds.size === 1 && kinds.has('json')) {
+                return t('errSummaryJson', { items: joined });
+            }
+            return t('errSummaryNetwork', { items: joined });
+        }
+
+        function recordApkDownload(id) {
+            const apk = APK_CATALOG.find(item => item.id === id);
+            if (!apk) return;
+
+            if (!apk.downloadUrl) {
+                showBanner(t('linkUnavailableToast', { name: apk.name, asset: apk.assetName }));
+                refreshAppsReleaseFromGitHub();
+                return;
+            }
+
+            downloads.set(id, {
+                apk,
+                status: 'completed'
+            });
+            updateDownloadBadge();
+            showBanner(t('openedLinkToast', { name: apk.name, version: apk.version }));
+            if (!downloadsModalEl.classList.contains('hidden')) {
+                renderDownloadsList();
+            }
+            setTimeout(() => renderApkGrid(), 0);
+        }
+
+        function openDownloadsModal() {
+            renderDownloadsList();
+            downloadsModalEl.classList.remove('hidden');
+        }
+
+        function closeDownloadsModal() {
+            downloadsModalEl.classList.add('hidden');
+        }
+
+        function openSettingsSection() {
+            if (!settingsSectionEl) return;
+            settingsSectionEl.classList.remove('hidden');
+            settingsSectionEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeSettingsSection() {
+            if (!settingsSectionEl) return;
+            settingsSectionEl.classList.add('hidden');
+        }
+
+        // Event bindings
+        searchInputEl.addEventListener('input', e => {
+            searchQuery = e.target.value;
+            renderApkGrid();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            selectedCategory = 'All';
+            searchQuery = '';
+            searchInputEl.value = '';
+            renderCategoryPills();
+            renderApkGrid();
+        });
+
+        if (openSettingsBtnEl) {
+            openSettingsBtnEl.addEventListener('click', () => {
+                if (settingsSectionEl && settingsSectionEl.classList.contains('hidden')) {
+                    openSettingsSection();
+                } else {
+                    closeSettingsSection();
+                }
+            });
+        }
+
+        if (closeSettingsBtnEl) {
+            closeSettingsBtnEl.addEventListener('click', closeSettingsSection);
+        }
+
+        document.querySelectorAll('[data-lang-choice]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const chosenLang = btn.getAttribute('data-lang-choice');
+                setLanguage(chosenLang);
+            });
+        });
+
+        closeBannerBtn.addEventListener('click', hideBanner);
+        closeDetailBtn.addEventListener('click', closeDetailModal);
+        modalSecondaryCloseEl.addEventListener('click', closeDetailModal);
+        detailModalEl.addEventListener('click', e => {
+            if (e.target === detailModalEl) closeDetailModal();
+        });
+
+        modalDownloadBtnEl.addEventListener('click', () => {
+            if (!activeModalApk) return;
+            const apk = activeModalApk;
+            closeDetailModal();
+            recordApkDownload(apk.id);
+            openDirectApkLink(apk);
+        });
+
+        copyShaBtnEl.addEventListener('click', () => {
+            const text = document.getElementById('modalSha').textContent || '';
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showBanner(t('copiedToast'));
+            } catch (err) {
+                showBanner(t('copyFailedToast'));
+            }
+            document.body.removeChild(temp);
+        });
+
+        openDownloadsBtnEl.addEventListener('click', openDownloadsModal);
+        closeDownloadsBtnEl.addEventListener('click', closeDownloadsModal);
+        doneDownloadsBtnEl.addEventListener('click', closeDownloadsModal);
+        downloadsModalEl.addEventListener('click', e => {
+            if (e.target === downloadsModalEl) closeDownloadsModal();
+        });
+
+        clearCompletedBtnEl.addEventListener('click', () => {
+            for (const [key, val] of downloads.entries()) {
+                if (val.status === 'completed') {
+                    downloads.delete(key);
+                }
+            }
+            updateDownloadBadge();
+            renderDownloadsList();
+            renderApkGrid();
+        });
+
+        // Startup loading animation + internet connectivity check gate
+        const ZONA_STARTUP_ANIMATION_MS = 700;
+        const ZONA_ENDPOINT_TIMEOUT_MS = 10000;
+        const ZONA_STARTUP_FAILSAFE_MS = 11000;
+
+        const zonaLoadingScreenEl = document.getElementById('zonaLoadingScreen');
+        const zonaLoadingStatusEl = document.getElementById('zonaLoadingStatus');
+        const zonaOfflineScreenEl = document.getElementById('zonaOfflineScreen');
+        const zonaRetryBtnEl = document.getElementById('zonaRetryBtn');
+        const zonaOfflineStatusEl = document.getElementById('zonaOfflineStatus');
+        const zonaConnectionBadgeEl = document.getElementById('zonaConnectionBadge');
+        const zonaConnectionDotEl = document.getElementById('zonaConnectionDot');
+        const zonaConnectionTextEl = document.getElementById('zonaConnectionText');
+
+        let isCheckingConnectivity = false;
+        let isGitHubReachable = false;
+        let hasEnteredStore = false;
+        let startupInFlightPromise = null;
+        let activeStartupAttemptId = 0;
+        let startupConnectivityInFlight = false;
+        let connectivityWatchdogTimer = null;
+
+        function updateConnectionIndicator(reachable, checking = false) {
+            isGitHubReachable = Boolean(reachable);
+            if (!zonaConnectionBadgeEl || !zonaConnectionDotEl || !zonaConnectionTextEl) return;
+
+            zonaConnectionDotEl.classList.remove('bg-emerald-400', 'bg-rose-400', 'bg-amber-400');
+            zonaConnectionBadgeEl.classList.remove(
+                'border-emerald-500/40', 'text-emerald-300',
+                'border-rose-500/40', 'text-rose-300',
+                'border-slate-700/80', 'text-slate-300'
+            );
+
+            if (checking) {
+                zonaConnectionDotEl.classList.add('bg-amber-400');
+                zonaConnectionBadgeEl.classList.add('border-slate-700/80', 'text-slate-300');
+                zonaConnectionTextEl.textContent = t('connChecking');
+            } else if (isGitHubReachable) {
+                zonaConnectionDotEl.classList.add('bg-emerald-400');
+                zonaConnectionBadgeEl.classList.add('border-emerald-500/40', 'text-emerald-300');
+                zonaConnectionTextEl.textContent = t('connOnline');
+            } else {
+                zonaConnectionDotEl.classList.add('bg-rose-400');
+                zonaConnectionBadgeEl.classList.add('border-rose-500/40', 'text-rose-300');
+                zonaConnectionTextEl.textContent = t('connOffline');
+            }
+        }
+
+        // Verifies live reachability of the GitHub release asset CDN in addition to store.json,
+        // without relying on navigator.onLine or cached catalog entries.
+        function probeGitHubReleaseAsset(assetUrl, timeoutMs = 8000) {
+            return new Promise(resolve => {
+                if (!assetUrl) {
+                    resolve(false);
+                    return;
+                }
+                let settled = false;
+                const img = new Image();
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        img.src = '';
+                        resolve(false);
+                    }
+                }, timeoutMs);
+
+                img.onload = function () {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(true);
+                    }
+                };
+                img.onerror = function () {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(false);
+                    }
+                };
+
+                const sep = assetUrl.includes('?') ? '&' : '?';
+                img.src = `${assetUrl}${sep}_probe=${Date.now()}`;
+            });
+        }
+
+        async function verifyLiveGitHubConnectivity() {
+            updateConnectionIndicator(isGitHubReachable, true);
+
+            const syncResult = await refreshAppsReleaseFromGitHub();
+            if (syncResult.ok) {
+                updateConnectionIndicator(true, false);
+                return { reachable: true, syncResult };
+            }
+
+            // If store.json failed (e.g., temporary raw.githubusercontent issue), confirm whether
+            // the GitHub IMAGES release endpoint is actually reachable over the network.
+            const logoImg = document.getElementById('zonaMainIcon');
+            const probeUrl = (logoImg && logoImg.src)
+                ? logoImg.src
+                : `${GITHUB_IMAGES_DOWNLOAD_BASE}/zona-apps.png`;
+            const releaseAssetReachable = await probeGitHubReleaseAsset(probeUrl, ZONA_ENDPOINT_TIMEOUT_MS);
+
+            // Treat as online only if a live GitHub resource responded; pure network failures remain offline.
+            const allNetworkFailed =
+                syncResult.failures.length > 0 &&
+                syncResult.failures.every(f => f.kind === 'network');
+
+            const actuallyOnline = releaseAssetReachable && !allNetworkFailed;
+            updateConnectionIndicator(actuallyOnline, false);
+            return { reachable: actuallyOnline, syncResult };
+        }
+
+        function waitMs(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function hideLoadingScreenNow() {
+            if (!zonaLoadingScreenEl) return;
+            zonaLoadingScreenEl.classList.add('zona-gate-hidden');
+            zonaLoadingScreenEl.setAttribute('aria-hidden', 'true');
+        }
+
+        function renderStoreImmediately() {
+            try {
+                hydrateDefaultReleaseUrls();
+                renderCategoryPills();
+                renderApkGrid();
+                updateDownloadBadge();
+            } catch (err) {
+                console.warn('Initial store render error:', err);
+            }
+        }
+
+        function unlockStoreAccess({ skipRefresh = false } = {}) {
+            hasEnteredStore = true;
+            updateConnectionIndicator(true, false);
+            renderStoreImmediately();
+            if (zonaOfflineScreenEl) {
+                zonaOfflineScreenEl.classList.add('zona-gate-hidden');
+            }
+            hideLoadingScreenNow();
+            schedulePostStartupUpdateCheck();
+            if (!skipRefresh) {
+                verifyLiveGitHubConnectivity().then(({ reachable }) => {
+                    if (!reachable) {
+                        blockStoreAccess(releaseSyncError || t('offlineReported'));
+                    }
+                }).catch(() => {
+                    blockStoreAccess(releaseSyncError || t('offlineReported'));
+                });
+            }
+        }
+
+        function blockStoreAccess(statusMessage = '') {
+            hasEnteredStore = false;
+            updateConnectionIndicator(false, false);
+            renderStoreImmediately();
+            hideLoadingScreenNow();
+            if (zonaOfflineScreenEl) {
+                zonaOfflineScreenEl.classList.remove('zona-gate-hidden');
+            }
+            if (zonaOfflineStatusEl) {
+                zonaOfflineStatusEl.textContent = statusMessage;
+            }
+        }
+
+        async function runConnectivityCheck({ showSpinnerOnRetry = false, silent = false } = {}) {
+            if (isCheckingConnectivity) return;
+            isCheckingConnectivity = true;
+            if (zonaRetryBtnEl) zonaRetryBtnEl.disabled = true;
+
+            if (!silent && showSpinnerOnRetry && zonaOfflineStatusEl) {
+                zonaOfflineStatusEl.textContent = t('offlineChecking');
+            }
+
+            try {
+                const { reachable } = await verifyLiveGitHubConnectivity();
+                if (reachable) {
+                    unlockStoreAccess({ skipRefresh: true });
+                } else {
+                    blockStoreAccess(releaseSyncError || t('offlineStillUnreachable'));
+                }
+            } catch (err) {
+                blockStoreAccess(releaseSyncError || t('offlineStillUnreachable'));
+            } finally {
+                if (zonaRetryBtnEl) zonaRetryBtnEl.disabled = false;
+                isCheckingConnectivity = false;
+            }
+        }
+
+        function startConnectivityWatchdog() {
+            if (connectivityWatchdogTimer) return;
+            connectivityWatchdogTimer = setInterval(() => {
+                if (startupInFlightPromise || startupConnectivityInFlight || isCheckingConnectivity) return;
+                // Automatically re-check when offline (to detect recovery) or periodically while open
+                if (!isGitHubReachable || !hasEnteredStore) {
+                    runConnectivityCheck({ showSpinnerOnRetry: false, silent: true });
+                }
+            }, 6000);
+        }
+
+        function isCurrentStartupAttempt(attemptId) {
+            return attemptId === activeStartupAttemptId;
+        }
+
+        // Ensures startup initialization runs once, registers a failsafe timer up front,
+        // protects initialization and rendering inside try/catch/finally, isolates stale
+        // attempts via a monotonic attempt token, tracks startup connectivity independently,
+        // and never leaves the loading screen stuck.
+        function runStartupSequence() {
+            if (startupInFlightPromise) {
+                return startupInFlightPromise;
+            }
+
+            const attemptId = ++activeStartupAttemptId;
+            let failsafeTimer = null;
+            let startupSettled = false;
+
+            const clearFailsafe = () => {
+                if (failsafeTimer !== null) {
+                    clearTimeout(failsafeTimer);
+                    failsafeTimer = null;
+                }
+            };
+
+            failsafeTimer = setTimeout(() => {
+                failsafeTimer = null;
+                if (startupSettled || !isCurrentStartupAttempt(attemptId)) return;
+                startupSettled = true;
+                startupInFlightPromise = null;
+                if (isGitHubReachable) {
+                    unlockStoreAccess({ skipRefresh: true });
+                } else {
+                    blockStoreAccess(releaseSyncError || t('offlineReported'));
+                }
+                startConnectivityWatchdog();
+            }, ZONA_STARTUP_FAILSAFE_MS);
+
+            const currentPromise = (async () => {
+                startupConnectivityInFlight = true;
+                try {
+                    if (!isCurrentStartupAttempt(attemptId)) return;
+
+                    try {
+                        applyStaticTranslations();
+                    } catch (i18nErr) {
+                        console.warn('Startup translation warning:', i18nErr);
+                    }
+
+                    if (!isCurrentStartupAttempt(attemptId)) return;
+
+                    try {
+                        updateConnectionIndicator(false, true);
+                    } catch (connErr) {
+                        console.warn('Startup connection indicator warning:', connErr);
+                    }
+
+                    if (!isCurrentStartupAttempt(attemptId)) return;
+
+                    try {
+                        loadCachedCatalogSnapshot();
+                    } catch (cacheErr) {
+                        console.warn('Startup cache load warning:', cacheErr);
+                    }
+
+                    if (!isCurrentStartupAttempt(attemptId)) return;
+
+                    renderStoreImmediately();
+
+                    if (!isCurrentStartupAttempt(attemptId)) return;
+
+                    if (zonaOfflineScreenEl) {
+                        zonaOfflineScreenEl.classList.add('zona-gate-hidden');
+                    }
+                    if (zonaLoadingScreenEl) {
+                        zonaLoadingScreenEl.classList.remove('zona-gate-hidden');
+                        zonaLoadingScreenEl.removeAttribute('aria-hidden');
+                    }
+                    if (zonaLoadingStatusEl) {
+                        try {
+                            zonaLoadingStatusEl.textContent = t('loadingStatusCatalog');
+                        } catch (statusErr) {
+                            zonaLoadingStatusEl.textContent = 'Loading catalog...';
+                        }
+                    }
+
+                    const [, checkResult] = await Promise.all([
+                        waitMs(ZONA_STARTUP_ANIMATION_MS),
+                        verifyLiveGitHubConnectivity()
+                    ]);
+
+                    if (startupSettled || !isCurrentStartupAttempt(attemptId)) return;
+
+                    if (checkResult && checkResult.reachable) {
+                        if (zonaLoadingStatusEl) {
+                            try {
+                                zonaLoadingStatusEl.textContent = t('loadingStatusOpening');
+                            } catch (openStatusErr) {
+                                zonaLoadingStatusEl.textContent = 'Opening ZONA APPS...';
+                            }
+                        }
+                        if (!isCurrentStartupAttempt(attemptId)) return;
+                        unlockStoreAccess({ skipRefresh: true });
+                    } else {
+                        if (!isCurrentStartupAttempt(attemptId)) return;
+                        blockStoreAccess(releaseSyncError || t('offlineReported'));
+                    }
+                } catch (err) {
+                    console.warn('Startup sequence fallback triggered:', err);
+                    if (!startupSettled && isCurrentStartupAttempt(attemptId)) {
+                        blockStoreAccess(releaseSyncError || t('offlineReported'));
+                    }
+                } finally {
+                    startupConnectivityInFlight = false;
+                    clearFailsafe();
+                    startupSettled = true;
+                    if (isCurrentStartupAttempt(attemptId)) {
+                        hideLoadingScreenNow();
+                        renderStoreImmediately();
+                        if (startupInFlightPromise === currentPromise) {
+                            startupInFlightPromise = null;
+                        }
+                        startConnectivityWatchdog();
+                    }
+                }
+            })();
+
+            startupInFlightPromise = currentPromise;
+            return currentPromise;
+        }
+
+        zonaRetryBtnEl.addEventListener('click', () => {
+            runConnectivityCheck({ showSpinnerOnRetry: true });
+        });
+
+        window.addEventListener('online', () => {
+            if (!startupInFlightPromise) {
+                runConnectivityCheck({ showSpinnerOnRetry: true });
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            if (!startupInFlightPromise) {
+                // Re-verify against GitHub directly so offline state is confirmed and synced immediately
+                runConnectivityCheck({ showSpinnerOnRetry: false });
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !startupInFlightPromise) {
+                runConnectivityCheck({ showSpinnerOnRetry: false, silent: true });
+            }
+        });
+
+        // Initial render and single-flight startup
+        runStartupSequence();
+    </script>
+</body>
+</html>
