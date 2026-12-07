@@ -1,55 +1,61 @@
-
 {
-  "logo": "zona-apps.png",
-  "apps": [
-    {
-      "name": "Corra Cacorra",
-      "description": "",
-      "apk": "corra-cacorra-v1.apk",
-      "image": "corra-cacorra.png",
-      "category": "Games"
-    },
-    {
-      "name": "GTA Antioquia",
-      "description": "",
-      "apk": "gta-antioquia-v3.apk",
-      "image": "gta-antioquia.png",
-      "category": "Games"
-    },
-    {
-      "name": "Rateros HP",
-      "description": "",
-      "apk": "rateros-hp-v4.apk",
-      "image": "rateros-hp.png",
-      "category": "Games"
-    },
-    {
-      "name": "CALLE Y TABLA",
-      "description": "",
-      "apk": "calle-y-tabla-v1.apk",
-      "image": "calle-y-tabla.png",
-      "category": "Games"
-    },
-    {
-      "name": "REBOTE: ARENA CAÓTICA",
-      "description": "",
-      "apk": "REBOTE-ARENA-CAOTICA-v1.apk",
-      "image": "rebote-arena-caotica.png",
-      "category": "Games"
-    },
-    {
-      "name": "Ruleta",
-      "description": "",
-      "apk": "Ruleta-v1.apk",
-      "image": "Ruleta.png",
-      "category": "Apps"
-    },
-    {
-      "name": "Archivo de Vida",
-      "description": "",
-      "apk": "archivo-de-vida-v1.apk",
-      "image": "archivo-de-vida.png",
-      "category": "Apps"
-    }
-  ]
+"logo": "zona-apps.png",
+"apps": [
+{
+"name": "Corra Cacorra",
+"description": "",
+"apk": "corra-cacorra-v1.apk",
+"image": "corra-cacorra.png",
+"category": "Games"
+},
+{
+"name": "GTA Antioquia",
+"description": "",
+"apk": "gta-antioquia-v3.apk",
+"image": "gta-antioquia.png",
+"category": "Games"
+},
+{
+"name": "Rateros HP",
+"description": "",
+"apk": "rateros-hp-v4.apk",
+"image": "rateros-hp.png",
+"category": "Games"
+},
+{
+"name": "CALLE Y TABLA",
+"description": "",
+"apk": "calle-y-tabla-v1.apk",
+"image": "calle-y-tabla.png",
+"category": "Games"
+},
+{
+"name": "REBOTE: ARENA CAÓTICA",
+"description": "",
+"apk": "REBOTE-ARENA-CAOTICA-v1.apk",
+"image": "rebote-arena-caotica.png",
+"category": "Games"
+},
+{
+"name": "Ruleta",
+"description": "",
+"apk": "Ruleta-v1.apk",
+"image": "Ruleta.png",
+"category": "Apps"
+},
+{
+"name": "Archivo de Vida",
+"description": "",
+"apk": "archivo-de-vida-v1.apk",
+"image": "archivo-de-vida.png",
+"category": "Apps"
+},
+{
+"name": "Zona QR",
+"description": "",
+"apk": "zona-qr-v1.1.apk",
+"image": "zona-qr.png",
+"category": "Apps"
+}
+]
 }
