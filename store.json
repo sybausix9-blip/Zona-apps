@@ -43,6 +43,13 @@
       "apk": "Ruleta-v1.apk",
       "image": "Ruleta.png",
       "category": "Apps"
+    },
+    {
+      "name": "Archivo de Vida",
+      "description": "",
+      "apk": "archivo-de-vida-v1.apk",
+      "image": "archivo-de-vida.png",
+      "category": "Apps"
     }
   ]
 }
