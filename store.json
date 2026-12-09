@@ -64,6 +64,14 @@
       "image": "zona-qr.png",
       "screenshot": "zona-qr-screenshot.png",
       "category": "Apps"
+    },
+    {
+      "name": "ZONA EDITOR",
+      "description": "Editor de video con línea de tiempo multipista, herramientas de edición y exportación.",
+      "apk": "zona-editor-v1.0.apk",
+      "image": "zona-editor.png",
+      "screenshot": "zona-editor-screenshot.png",
+      "category": "Apps"
     }
   ]
 }
